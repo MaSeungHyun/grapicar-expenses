@@ -9,6 +9,17 @@ export type PatchNote = {
 /** 최신 버전이 맨 위. 새 패치를 추가할 때는 배열 맨 앞에 넣으세요. */
 export const PATCH_NOTES: PatchNote[] = [
   {
+    version: "1.2.0",
+    date: "2026-12-01",
+    changes: [
+      { type: "new", text: "되돌리기: Ctrl+Z (다시 실행: Ctrl+Shift+Z). 경비 내역과 영수증 편집에서 각각 최근 20단계까지" },
+      { type: "new", text: "문의하기: 사이드바에서 이메일 주소를 확인하고 복사하거나 메일 앱으로 바로 보낼 수 있습니다" },
+      { type: "new", text: "PDF 미리보기 확대: 미리보기 위에서 Ctrl+휠을 하면 브라우저 전체가 아닌 미리보기만 확대/축소됩니다" },
+      { type: "improved", text: "저장 안내: 입력한 정보는 이 기기의 브라우저(로컬 저장소)에만 저장되며, 마지막 저장 후 최대 7일간 보관됩니다" },
+      { type: "fixed", text: "Bug: 사진이 많을 때 영수증 페이지가 느리게 뜨고 확대 슬라이더가 버벅이던 현상 개선" },
+    ],
+  },
+  {
     version: "1.1.0",
     date: "2026-12-01",
     changes: [
