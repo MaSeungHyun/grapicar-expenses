@@ -50,7 +50,7 @@ export function withExpiry(
           return null;
         }
         return parsed.value;
-      }),
+      }) as ReturnType<StateStorage["getItem"]>, // zustand 버전별 반환 타입 차이 흡수
     setItem: (name, value) =>
       storage.setItem(name, JSON.stringify({ savedAt: Date.now(), value })),
     removeItem: (name) => storage.removeItem(name),
