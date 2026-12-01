@@ -1,69 +1,70 @@
 "use client";
 
+import { ImageIcon, Trash2, Upload } from "lucide-react";
 import type { ReceiptItem } from "../_lib/types";
 
 type Props = {
   item: ReceiptItem;
-  fileInputRef: (el: HTMLInputElement | null) => void;
   onTriggerUpload: () => void;
   onLabelChange: (label: string) => void;
-  onImageChange: (file: File) => void;
-  onImageRemove: () => void;
   onRemove: () => void;
 };
 
+/** 한 줄짜리 항목: 썸네일 · 항목명 · 상태 점 · 이미지 첨부/변경 · 삭제 */
 export default function ItemBlock({
   item,
-  fileInputRef,
   onTriggerUpload,
   onLabelChange,
-  onImageChange,
-  onImageRemove,
   onRemove,
 }: Props) {
+  const attached = Boolean(item.image);
+
   return (
-    <div className="flex flex-col gap-1.5 border-b border-neutral-100 p-2.5">
+    <div className="flex items-center gap-2 py-1">
+      <div className="flex h-[26px] w-[20px] shrink-0 items-center justify-center overflow-hidden rounded-[4px] border border-dashed border-input bg-muted text-muted-foreground has-[img]:border-solid">
+        {attached ? (
+          // eslint-disable-next-line @next/next/no-img-element -- data URL from FileReader
+          <img
+            src={item.image ?? ""}
+            alt=""
+            className="size-full object-cover"
+          />
+        ) : (
+          <ImageIcon className="size-3" />
+        )}
+      </div>
+
       <textarea
         value={item.label}
         onChange={(e) => onLabelChange(e.target.value)}
-        className="w-full resize-none rounded-md border border-neutral-200 px-2.5 py-1.5 font-sans text-sm text-neutral-800 outline-none box-border"
-        rows={2}
+        rows={1}
+        aria-label="항목명"
+        className="max-h-16 min-h-7 min-w-0 flex-1 resize-none rounded-[7px] border border-input bg-background px-2 py-[5px] text-xs leading-tight text-foreground outline-none [field-sizing:content] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
       />
-      <div className="flex flex-wrap gap-1.5">
-        <button
-          type="button"
-          onClick={onTriggerUpload}
-          className="cursor-pointer rounded-md border-0 bg-neutral-900 px-2.5 py-1.5 text-xs font-semibold text-white"
-        >
-          {item.image ? "이미지 변경" : "이미지 첨부"}
-        </button>
-        {item.image && (
-          <button
-            type="button"
-            onClick={onImageRemove}
-            className="cursor-pointer rounded-md border-0 bg-red-100 px-2.5 py-1.5 text-xs font-semibold text-red-600"
-          >
-            제거
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={onRemove}
-          className="ml-auto cursor-pointer rounded-md border-0 bg-[#f4f4f0] px-2.5 py-1.5 text-xs text-neutral-600"
-        >
-          삭제
-        </button>
-      </div>
-      <input
-        type="file"
-        accept="image/*"
-        className="hidden"
-        ref={fileInputRef}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onImageChange(file);
-        }}
+
+      <span
+        title={attached ? "영수증 첨부됨" : "영수증 비어 있음"}
+        className={`size-[7px] shrink-0 rounded-full ${attached ? "bg-emerald-500" : "bg-amber-500"}`}
       />
+
+      <button
+        type="button"
+        onClick={onTriggerUpload}
+        title={attached ? "이미지 변경" : "이미지 첨부"}
+        aria-label={attached ? "이미지 변경" : "이미지 첨부"}
+        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[7px] border border-border text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary"
+      >
+        <Upload className="size-3.5" />
+      </button>
+      <button
+        type="button"
+        onClick={onRemove}
+        title="항목 삭제"
+        aria-label="항목 삭제"
+        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[7px] text-muted-foreground transition-colors hover:bg-destructive hover:text-white active:scale-95"
+      >
+        <Trash2 className="size-3.5" />
+      </button>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
   Collapsible,
@@ -29,8 +29,10 @@ import {
 import { toast } from "sonner";
 import expenseStore, {
   type ExpenseTableRow,
-  INITIAL_TABLE_ROW,
+  newExpenseRow,
 } from "@/store/expense";
+import AnimatedNumber from "@/components/animated-number";
+import HtmlHighlight from "./html-highlight";
 import grapicarLogo from "@/public/guide.png";
 
 type Row = ExpenseTableRow;
@@ -79,6 +81,15 @@ function formatPeople(names: string[]): string {
 
 const DATE_PREFIX_YEAR = 2026;
 
+/** HTML 특수문자 이스케이프 (적요/인원 입력값이 마크업을 깨지 않도록) */
+function escapeHTML(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function generateHTML(rows: Row[], month: number) {
   const total = rows.reduce((sum, r) => sum + parseNumber(r.amount), 0);
   const monthStr = String(month).padStart(2, "0");
@@ -117,11 +128,11 @@ function generateHTML(rows: Row[], month: number) {
       (row, i) =>
         `  <tr>
     <td style="text-align:center">${i + 1}</td>
-    <td style="text-align:center">${row.date ? `${DATE_PREFIX_YEAR}.${monthStr}.${row.date}` : ""}</td>
+    <td style="text-align:center">${row.date ? `${DATE_PREFIX_YEAR}.${monthStr}.${escapeHTML(row.date)}` : ""}</td>
     <td style="text-align:right">${row.amount ? Number(row.amount.replace(/,/g, "")).toLocaleString() : ""}</td>
-    <td style="text-align:center">${row.method}</td>
-    <td>${row.note}</td>
-    <td>${row.people}</td>
+    <td style="text-align:center">${escapeHTML(row.method)}</td>
+    <td>${escapeHTML(row.note)}</td>
+    <td>${escapeHTML(row.people)}</td>
   </tr>`,
     )
     .join("\n");
@@ -153,7 +164,7 @@ function generateHTML(rows: Row[], month: number) {
 }
 
 const tableInputClass =
-  "h-8 min-w-[80px] border-0 bg-transparent shadow-none rounded-none px-2 text-sm";
+  "h-8 min-w-0 border-0 bg-transparent shadow-none rounded-none px-2 text-sm hover:bg-muted focus-visible:bg-muted";
 
 export default function ExpenseTable() {
   const today = new Date();
@@ -187,8 +198,7 @@ export default function ExpenseTable() {
     updateRow(ri, "people", formatPeople(names));
   };
 
-  const addRow = () =>
-    setTableRows((prev) => [...prev, { ...INITIAL_TABLE_ROW }]);
+  const addRow = () => setTableRows((prev) => [...prev, newExpenseRow()]);
 
   const deleteRow = (ri: number) => {
     if (rows.length === 1) return;
@@ -196,10 +206,6 @@ export default function ExpenseTable() {
   };
 
   const total = rows.reduce((sum, r) => sum + parseNumber(r.amount), 0);
-
-  useEffect(() => {
-    expenseStore.getState().setTotalAmount(total);
-  }, [total, rows]);
 
   const hasEmptyFields = useCallback((rowsToCheck: Row[]) => {
     return rowsToCheck.some(
@@ -233,12 +239,12 @@ export default function ExpenseTable() {
   };
 
   return (
-    <div className="flex flex-col w-full max-w-[860px] gap-2">
-      <h2 className="text-xl font-bold text-neutral-900 mt-3">경비 내역</h2>
-      <div className="flex flex-col gap-5 rounded-2xl bg-white p-7 shadow-sm">
+    <div className="flex w-full flex-col gap-6">
+      <div className="flex flex-col gap-5">
         {/* Top bar */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex items-center gap-3">
+            <h2 className="text-2xl font-bold text-foreground">경비 내역</h2>
             <Combobox>
               <ComboboxTrigger
                 className={cn(
@@ -266,13 +272,20 @@ export default function ExpenseTable() {
             </Combobox>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-6">
+            <div className="text-right">
+              <div className="text-[11px] text-muted-foreground">합계</div>
+              <div className="text-2xl font-bold tabular-nums text-primary">
+                <AnimatedNumber value={total} />
+                <span className="ml-0.5 text-sm font-medium">원</span>
+              </div>
+            </div>
             <Button
               onClick={handleCopy}
-              variant={copied ? "default" : "default"}
+              size="lg"
               className={cn(
-                "gap-1.5 min-w-30",
-                copied && "bg-green-600 hover:bg-green-700",
+                "min-w-32 gap-1.5 font-bold",
+                copied && "bg-emerald-600 text-white hover:bg-emerald-600",
               )}
             >
               {copied ? (
@@ -289,16 +302,16 @@ export default function ExpenseTable() {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto rounded-xl border border-neutral-200">
-          <table className="w-full table-fixed border-collapse">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card lg:overflow-x-hidden">
+          <table className="w-full table-fixed border-collapse max-lg:min-w-[720px]">
             <colgroup>
               <col className="w-10" />
-              <col className="w-28" />
+              <col className="w-32" />
               <col className="w-24" />
               <col className="w-24" />
               <col />
               <col />
-              <col className="w-8" />
+              <col className="w-12" />
             </colgroup>
             <thead>
               <tr>
@@ -314,7 +327,7 @@ export default function ExpenseTable() {
                   <th
                     key={i}
                     className={cn(
-                      "whitespace-nowrap border-b-2 border-neutral-200 bg-neutral-100/80 px-2.5 py-2 text-center text-xs font-bold text-neutral-600",
+                      "whitespace-nowrap border-b border-border bg-muted px-2.5 py-2.5 text-center text-xs font-bold text-muted-foreground",
                       i === 6 && "w-10",
                     )}
                   >
@@ -325,13 +338,13 @@ export default function ExpenseTable() {
             </thead>
             <tbody>
               {rows.map((row, ri) => (
-                <tr key={ri} className="border-b border-neutral-100 group">
-                  <td className="px-2.5 py-1.5 text-center text-xs text-neutral-500">
+                <tr key={row.id} className="group border-b border-border">
+                  <td className="px-2.5 py-1.5 text-center font-mono text-xs text-muted-foreground">
                     {ri + 1}
                   </td>
                   <td className="px-2.5 py-1.5 text-center align-middle">
                     <div className="flex items-baseline justify-center gap-0">
-                      <span className="shrink-0 text-sm leading-8 text-neutral-600">
+                      <span className="shrink-0 text-sm leading-8 text-muted-foreground">
                         {DATE_PREFIX_YEAR}.{String(month).padStart(2, "0")}.
                       </span>
                       <Input
@@ -347,7 +360,7 @@ export default function ExpenseTable() {
                         placeholder={day.toString().padStart(2, "0")}
                         className={cn(
                           tableInputClass,
-                          "h-8 py-0 text-sm leading-8 text-left flex-1 min-w-0 px-0 placeholder:text-neutral-500/50 w-10 rounded-sm",
+                          "h-8 py-0 text-sm leading-8 text-left flex-1 min-w-0 px-0 placeholder:text-muted-foreground/50 w-10 rounded-sm",
                         )}
                       />
                     </div>
@@ -366,7 +379,7 @@ export default function ExpenseTable() {
                       placeholder="0"
                       className={cn(
                         tableInputClass,
-                        "text-right  rounded-sm placeholder:text-neutral-500/50",
+                        "text-right  rounded-sm placeholder:text-muted-foreground/50",
                       )}
                     />
                   </td>
@@ -409,7 +422,7 @@ export default function ExpenseTable() {
                       placeholder="점심식사(장소)"
                       className={cn(
                         tableInputClass,
-                        "placeholder:text-neutral-500/50  rounded-sm",
+                        "placeholder:text-muted-foreground/50  rounded-sm",
                       )}
                     />
                   </td>
@@ -427,11 +440,11 @@ export default function ExpenseTable() {
                       placeholder="홍길동, OOO"
                       className={cn(
                         tableInputClass,
-                        "placeholder:text-neutral-500/50  rounded-sm",
+                        "placeholder:text-muted-foreground/50  rounded-sm",
                       )}
                     />
                   </td>
-                  <td className="px-2.5 py-1.5 text-center">
+                  <td className="px-1 py-1.5 text-center">
                     {ri > 0 && (
                       <Button
                         type="button"
@@ -439,12 +452,9 @@ export default function ExpenseTable() {
                         size="icon-sm"
                         onClick={() => deleteRow(ri)}
                         disabled={rows.length === 1}
-                        className="text-neutral-400 hover:text-neutral-600 disabled:opacity-50 w-fit group-hover:block hidden cursor-pointer group hover:bg-transparent"
+                        className="cursor-pointer text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-destructive/10 hover:text-destructive disabled:opacity-50 [@media(hover:none)]:opacity-100"
                       >
-                        <X
-                          size={16}
-                          className="text-neutral-400 hover:text-neutral-600 disabled:opacity-50 w-fit group-hover:block hidden cursor-pointer"
-                        />
+                        <X size={16} />
                       </Button>
                     )}
                   </td>
@@ -452,14 +462,14 @@ export default function ExpenseTable() {
               ))}
 
               {/* 합계 행 */}
-              <tr className="border-t-2 border-neutral-200 bg-neutral-50/80">
+              <tr className="border-t border-border bg-muted/50">
                 <td
                   colSpan={2}
                   className="px-2.5 py-2 text-center text-sm font-bold"
                 >
                   합계
                 </td>
-                <td className="px-2.5 py-2 text-right text-sm font-bold text-neutral-900">
+                <td className="px-2.5 py-2 text-right text-sm font-bold text-foreground">
                   {total.toLocaleString()}
                 </td>
                 <td colSpan={4} className="px-2.5 py-2" />
@@ -471,20 +481,18 @@ export default function ExpenseTable() {
         <div className="flex items-center gap-4 justify-end">
           <Button
             type="button"
-            variant="secondary"
-            //   size="sm"
+            variant="outline"
             onClick={addRow}
-            className="w-fit gap-1.5 text-neutral-700 bg-neutral-200 hover:bg-neutral-300 border-neutral-400/50 border-px"
+            className="w-fit gap-1.5"
           >
             <Plus size={16} /> 행 추가
           </Button>
 
           <Button
             type="button"
-            variant="secondary"
-            //   size="sm"
+            variant="outline"
             onClick={() => deleteRow(rows.length - 1)}
-            className="w-fit gap-1.5 text-neutral-700 bg-neutral-200 hover:bg-neutral-300 border-neutral-400/50 border-px"
+            className="w-fit gap-1.5 transition-colors hover:border-destructive/60 hover:bg-destructive/10 hover:text-destructive active:scale-95"
             disabled={rows.length === 1}
           >
             <Minus size={16} /> 행 삭제
@@ -492,11 +500,11 @@ export default function ExpenseTable() {
         </div>
 
         <Collapsible open={guideOpen} onOpenChange={setGuideOpen}>
-          <div className="rounded-xl bg-white px-5 py-4 border border-neutral-200">
+          <div className="rounded-xl border border-border bg-card px-5 py-4">
             <CollapsibleTrigger asChild>
               <button
                 type="button"
-                className="mb-2.5 flex w-full items-center gap-2 text-left text-[10px] font-bold uppercase tracking-wider text-neutral-500 hover:text-neutral-400"
+                className="mb-2.5 flex w-full items-center gap-2 text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground"
               >
                 {guideOpen ? (
                   <ChevronDownIcon className="size-3.5 shrink-0" />
@@ -509,7 +517,7 @@ export default function ExpenseTable() {
             <CollapsibleContent>
               <div className="w-full flex justify-center items-center px-2 gap-2 flex-col pb-12">
                 <img src={grapicarLogo.src} alt="grapicar" className="" />
-                <p className="text-sm text-green-500">
+                <p className="text-sm text-primary">
                   복사한 HTML 코드를 위 영역을 클릭하여 덮어씌우세요.
                 </p>
               </div>
@@ -519,11 +527,11 @@ export default function ExpenseTable() {
 
         {/* HTML 미리보기 */}
         <Collapsible open={previewOpen} onOpenChange={setPreviewOpen}>
-          <div className="rounded-xl bg-neutral-900 px-5 py-4">
+          <div className="rounded-xl border border-border bg-code-bg px-5 py-4">
             <CollapsibleTrigger asChild>
               <button
                 type="button"
-                className="mb-2.5 flex w-full items-center gap-2 text-left text-[10px] font-bold uppercase tracking-wider text-neutral-500 hover:text-neutral-400"
+                className="mb-2.5 flex w-full items-center gap-2 text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground"
               >
                 {previewOpen ? (
                   <ChevronDownIcon className="size-3.5 shrink-0" />
@@ -534,9 +542,7 @@ export default function ExpenseTable() {
               </button>
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <pre className="m-0 overflow-x-auto font-mono text-[11px] leading-relaxed text-green-300 whitespace-pre-wrap break-all">
-                {generateHTML(rows, month)}
-              </pre>
+              <HtmlHighlight code={generateHTML(rows, month)} />
             </CollapsibleContent>
           </div>
         </Collapsible>

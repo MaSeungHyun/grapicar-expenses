@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_KR } from "next/font/google";
+import ThemeProvider from "@/components/theme-provider";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import StoreInitializer from "@/app/expenses/store-initializer";
@@ -10,14 +11,20 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+const notoSansKr = Noto_Sans_KR({
+  variable: "--font-noto-sans-kr",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+});
+
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Grapicar Expenses",
-  description: "Grapicar Expenses",
+  title: "GRAPICAR 경비",
+  description: "GRAPICAR 개인 경비 문서 작성",
   manifest: "/manifest.json",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "경비" },
 };
@@ -32,16 +39,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
+    <html lang="ko" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${notoSansKr.variable} antialiased`}
       >
-        <StoreInitializer />
-        <Toaster />
-        <div className="flex min-h-screen items-center justify-center font-sans">
-          {children}
-        </div>
-        <PwaInstall />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <StoreInitializer />
+          <Toaster />
+          <div className="flex min-h-screen items-center justify-center font-sans">
+            {children}
+          </div>
+          <PwaInstall />
+        </ThemeProvider>
       </body>
     </html>
   );

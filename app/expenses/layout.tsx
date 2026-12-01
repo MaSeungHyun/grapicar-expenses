@@ -1,11 +1,12 @@
 import React from "react";
-import StoreInitializer from "./store-initializer";
+import Sidebar from "./sidebar";
 
 function layout(props: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-screen w-full max-w-4xl flex-col items-center justify-center sm:items-start gap-2 relative">
-      {props.children}
-    </main>
+    <div className="flex min-h-screen w-full flex-col md:flex-row">
+      <Sidebar />
+      <main className="min-w-0 flex-1">{props.children}</main>
+    </div>
   );
 }
 

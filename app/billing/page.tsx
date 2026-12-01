@@ -1,54 +1,31 @@
 "use client";
 
-import expenseStore from "@/store/expense";
+import expenseStore, { getTotalAmount } from "@/store/expense";
 import userStore from "@/store/user";
 import { useState, useRef, useEffect } from "react";
-import {
-  type ReceiptItem,
-  type ReceiptRow,
-  newItem,
-  newRow,
-  PRINT_STYLE,
-} from "./_lib/types";
+import { newItem, newRow, PRINT_STYLE } from "./_lib/types";
+import billingStore from "@/store/billing";
+import { useHydrated } from "@/lib/use-hydrated";
 import EditorPanel from "./_components/editor-panel";
 import PrintPreview from "./_components/print-preview";
+import ZoomControl from "./_components/zoom-control";
 import { cn } from "@/lib/utils";
-
-const MAX_ITEMS_PER_ROW = 3;
-
-function buildRowsFromNotes(noteLabels: string[]): ReceiptRow[] {
-  if (noteLabels.length === 0) {
-    return [{ id: Date.now(), items: [newItem()] }];
-  }
-  const baseId = Date.now();
-  const allItems: ReceiptItem[] = noteLabels.map((label, i) => ({
-    id: baseId + i,
-    label: label.trim() || "항목명",
-    image: null,
-  }));
-  const rows: ReceiptRow[] = [];
-  for (let i = 0; i < allItems.length; i += MAX_ITEMS_PER_ROW) {
-    const chunk = allItems.slice(i, i + MAX_ITEMS_PER_ROW);
-    rows.push({ id: baseId + 1000 + rows.length, items: chunk });
-  }
-  return rows;
-}
-
-function getInitialBillingRows(): ReceiptRow[] {
-  const labels = expenseStore.getState().noteLabels;
-  return buildRowsFromNotes(labels);
-}
 
 export default function ReceiptPDF() {
   const year = new Date().getFullYear();
-  const { month, totalAmount } = expenseStore();
-  const { name } = userStore();
+  const month = expenseStore((s) => s.month);
+  const tableRows = expenseStore((s) => s.tableRows);
+  const totalAmount = getTotalAmount(tableRows);
+  const name = userStore((s) => s.name);
+  const hydrated = useHydrated([userStore, expenseStore, billingStore]);
 
   const [title, setTitle] = useState(
     `${year}-${month.toString().padStart(2, "0")}월 개인경비 사용내역 영수증(${name} / ${totalAmount.toLocaleString()}원)`,
   );
-  const [rows, setRows] = useState<ReceiptRow[]>(getInitialBillingRows);
+  const rows = billingStore((s) => s.rows);
+  const setRows = billingStore((s) => s.setRows);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [zoom, setZoom] = useState(0.6); // 화면에서만 축소 (인쇄는 항상 100%)
   const fileRefs = useRef<Record<number, HTMLInputElement | null>>({});
 
   useEffect(() => {
@@ -56,6 +33,29 @@ export default function ReceiptPDF() {
       `${year}-${month.toString().padStart(2, "0")}월 개인경비 사용내역 영수증(${name} / ${totalAmount.toLocaleString()}원)`,
     );
   }, [year, month, name, totalAmount]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    billingStore.getState().syncWithExpenses(expenseStore.getState().tableRows);
+  }, [hydrated]);
+
+  const handlePrint = () => {
+    // 브라우저는 document.title 을 PDF 기본 파일명으로 사용 (".pdf" 는 자동으로 붙음)
+    // 형식: 개인경비영수증_이름_yyyyMMdd
+    const now = new Date();
+    const yyyyMMdd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+    const safeName = name.trim().replace(/[\\/:*?"<>|]/g, "");
+    const prevTitle = document.title;
+    document.title = `개인경비영수증_${safeName}_${yyyyMMdd}`;
+    window.addEventListener(
+      "afterprint",
+      () => {
+        document.title = prevTitle;
+      },
+      { once: true },
+    );
+    window.print();
+  };
 
   const updateItem = (
     rowId: number,
@@ -94,7 +94,7 @@ export default function ReceiptPDF() {
     setRows((prev) =>
       prev.map((row) =>
         row.id === rowId && row.items.length < 3
-          ? { ...row, items: [...row.items, newItem()] }
+          ? { ...row, items: [...row.items, newItem()], widths: undefined }
           : row,
       ),
     );
@@ -105,9 +105,13 @@ export default function ReceiptPDF() {
       prev.flatMap((row) => {
         if (row.id !== rowId) return [row];
         const items = row.items.filter((it) => it.id !== itemId);
-        return items.length === 0 ? [] : [{ ...row, items }];
+        return items.length === 0 ? [] : [{ ...row, items, widths: undefined }];
       }),
     );
+  };
+
+  const resizeRow = (rowId: number, widths: number[]) => {
+    setRows((prev) => prev.map((r) => (r.id === rowId ? { ...r, widths } : r)));
   };
 
   const removeRow = (rowId: number) => {
@@ -128,8 +132,16 @@ export default function ReceiptPDF() {
     handleImage(row.id, itemId, file);
   };
 
+  if (!hydrated || rows.length === 0) {
+    return (
+      <div className="flex min-h-screen w-full items-center justify-center bg-background text-sm text-muted-foreground">
+        불러오는 중...
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen w-full min-w-0 bg-[#f2f2ef] font-sans box-border">
+    <div className="min-h-screen w-full min-w-0 bg-background font-sans box-border">
       <style>{PRINT_STYLE}</style>
       <EditorPanel
         isOpen={panelOpen}
@@ -144,7 +156,7 @@ export default function ReceiptPDF() {
         onUpdateItem={updateItem}
         onRemoveItem={removeItem}
         onImage={handleImage}
-        onPrint={() => window.print()}
+        onPrint={handlePrint}
       />
       <main
         className={cn(
@@ -152,16 +164,23 @@ export default function ReceiptPDF() {
           panelOpen ? "pl-[300px]" : "pl-0",
         )}
       >
-        <div className="mx-auto flex w-full max-w-4xl gap-6 p-8">
+        <p className="px-8 pt-6 text-center text-xs text-muted-foreground print:hidden">
+          한 행에 항목이 2개 이상이면 사이를 끌어서 좌우 폭을 조절할 수 있어요
+          (더블클릭: 같은 폭으로)
+        </p>
+        <div className="flex w-full gap-6 p-8">
           <PrintPreview
             title={title}
             rows={rows}
+            zoom={zoom}
+            onResizeRow={resizeRow}
             onPlaceholderClick={(itemId) => fileRefs.current[itemId]?.click()}
             onRemoveImage={removeImage}
             onDropImage={handleDropImage}
           />
         </div>
       </main>
+      <ZoomControl value={zoom} onChange={setZoom} />
     </div>
   );
 }

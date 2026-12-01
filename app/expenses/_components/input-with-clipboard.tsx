@@ -6,12 +6,13 @@ import { toast } from "sonner";
 type InputWithClipboardProps = ComponentProps<"input">;
 
 export default function InputWithClipboard(props: InputWithClipboardProps) {
-  const { value, ...rest } = props;
+  const { value, onChange } = props;
 
   const [inputValue, setInputValue] = useState(value);
 
   const handleChangeValue = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);
+    onChange?.(e);
   };
 
   const handleCopyValue = () => {
@@ -33,17 +34,19 @@ export default function InputWithClipboard(props: InputWithClipboardProps) {
   return (
     <div className="flex items-center justify-center relative">
       <Input
-        className="w-full h-10 rounded-md border border-gray-500 px-4 flex items-center hover:bg-gray-100"
+        className="h-12 w-full rounded-sm border border-input bg-card px-4 pr-12 text-[15px] font-medium"
         value={inputValue}
         onChange={handleChangeValue}
       />
 
-      <div
-        className="absolute bg-white right-2 cursor-pointer hover:text-gray-500 hover:bg-neutral-500/15 rounded-sm p-1"
+      <button
+        type="button"
+        aria-label="복사"
+        className="absolute right-2 cursor-pointer rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
         onClick={handleCopyValue}
       >
-        <Copy className="w-4 h-4" />
-      </div>
+        <Copy className="h-4 w-4" />
+      </button>
     </div>
   );
 }

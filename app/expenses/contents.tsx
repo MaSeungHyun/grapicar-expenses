@@ -6,6 +6,7 @@ import userStore from "@/store/user";
 import ExpenseTable from "./_components/table";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 
 export default function Contents() {
   const router = useRouter();
@@ -22,14 +23,15 @@ export default function Contents() {
   };
 
   return (
-    <div className="flex flex-col gap-5 w-full flex-1 px-5 py-5 ">
+    <div className="mx-auto flex w-full max-w-[1000px] flex-1 flex-col gap-7 px-5 py-8 md:px-10 md:py-10">
       <ContentItem title="제목" value={titleValue} />
       <ExpenseTable />
       <Button
-        className="w-full bottom-3 left-0 h-12"
+        variant="outline"
+        className="h-13 w-full gap-2 border-primary text-base font-bold text-primary hover:bg-primary/10 hover:text-primary border border-brand!"
         onClick={handleCreateReceipt}
       >
-        영수증 PDF 만들기
+        영수증 PDF 만들기 <ArrowRight className="size-4" />
       </Button>
     </div>
   );

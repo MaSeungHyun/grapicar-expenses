@@ -57,7 +57,7 @@ export default function PwaInstall() {
       <button
         type="button"
         onClick={handleInstall}
-        className="flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-neutral-800"
+        className="flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/90"
       >
         <span aria-hidden>📲</span>
         앱 설치 / 바로가기 만들기
