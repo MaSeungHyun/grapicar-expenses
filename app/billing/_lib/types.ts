@@ -1,3 +1,13 @@
+/**
+ * 사진이 IndexedDB 에 따로 저장돼 있고 아직 화면에 불러오기 전이라는 표시.
+ * (rows 에는 사진 본문 대신 이 값만 저장해 불러오기를 빠르게 함)
+ */
+export const IMAGE_MARKER = "@idb";
+
+/** 화면에 바로 그릴 수 있는 사진인지 (비어 있거나 아직 불러오는 중이면 false) */
+export const isImageReady = (image: string | null): image is string =>
+  Boolean(image) && image !== IMAGE_MARKER;
+
 export type ReceiptItem = {
   id: number;
   label: string;

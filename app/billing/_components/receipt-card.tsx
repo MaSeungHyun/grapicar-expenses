@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import type { ReceiptItem } from "../_lib/types";
+import { isImageReady, type ReceiptItem } from "../_lib/types";
 
 type Props = {
   item: ReceiptItem;
@@ -60,8 +60,11 @@ export default function ReceiptCard({
           }
         }}
       >
-        {item.image ? (
-          <div className="group relative flex h-full w-full flex-1 items-center justify-center">
+        {item.image && !isImageReady(item.image) ? (
+          // 저장된 사진을 불러오는 중: 문구 없이 빈 칸으로
+          <div className="h-full w-full animate-pulse bg-neutral-100 print:hidden" />
+        ) : item.image ? (
+          <div className="group relative box-border flex h-full w-full flex-1 items-center justify-center p-2">
             {/* eslint-disable-next-line @next/next/no-img-element -- data URL from FileReader */}
             <img
               src={item.image}

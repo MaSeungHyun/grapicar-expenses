@@ -36,11 +36,11 @@ export default function ContactMenu({ className }: { className?: string }) {
           sideOffset={8}
           className="z-50 w-64 rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md"
         >
-          <p className="text-xs font-bold text-muted-foreground">
+          <p className="text-xs font-bold text-foreground">
             문의 · 이슈 보고
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            아래 이메일로 문의나 불편한 점을 보내 주세요.
+            이메일로 문의나 불편한 점을 보내 주세요.
           </p>
           <div className="mt-2 flex items-center gap-1 rounded-sm border border-input bg-card py-1 pr-1 pl-2.5">
             <span className="min-w-0 flex-1 truncate text-xs select-all">

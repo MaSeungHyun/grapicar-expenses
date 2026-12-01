@@ -1,5 +1,5 @@
-const MAX_SIDE = 1600; // A4 인쇄에 충분한 크기
-const QUALITY = 0.85;
+const MAX_SIDE = 2400; // 인쇄·확대해서 봐도 글씨가 읽히는 크기
+const QUALITY = 0.92;
 
 const readAsDataURL = (file: Blob) =>
   new Promise<string>((resolve, reject) => {
@@ -10,7 +10,7 @@ const readAsDataURL = (file: Blob) =>
   });
 
 /**
- * 이미지를 긴 변 1600px 이하의 JPEG 데이터 URL 로 줄입니다.
+ * 이미지를 긴 변 2400px 이하의 JPEG 데이터 URL 로 줄입니다.
  * 저장소(IndexedDB) 용량, 불러오는 시간, 되돌리기 메모리를 크게 줄여 줍니다.
  * 줄인 결과가 원본보다 크거나 실패하면 원본을 그대로 돌려줍니다.
  */

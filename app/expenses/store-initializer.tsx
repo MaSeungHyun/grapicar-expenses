@@ -4,6 +4,7 @@ import userStore from "@/store/user";
 import expenseStore from "@/store/expense";
 import billingStore from "@/store/billing";
 import billingViewStore from "@/store/billing-view";
+import { initBillingImages } from "@/store/billing-images";
 import { useEffect } from "react";
 
 function getUserFromCookie(): string | null {
@@ -25,6 +26,7 @@ export default function StoreInitializer() {
         billingStore.persist.rehydrate(),
         billingViewStore.persist.rehydrate(),
       ]);
+      void initBillingImages();
       const cookieUser = getUserFromCookie();
       if (cookieUser) {
         userStore.getState().setName(cookieUser);

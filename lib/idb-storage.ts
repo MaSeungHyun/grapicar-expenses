@@ -62,3 +62,36 @@ export const idbStorage: StateStorage = {
     } catch {}
   },
 };
+
+/** 영수증 사진 등 큰 값을 키별로 따로 저장하는 보조 함수 (실패는 무시) */
+export async function idbPut(key: string, value: unknown): Promise<boolean> {
+  try {
+    await run("readwrite", (s) => s.put(value, key));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function idbGet<T>(key: string): Promise<T | undefined> {
+  try {
+    return (await run("readonly", (s) => s.get(key))) as T | undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function idbDelete(key: string): Promise<void> {
+  try {
+    await run("readwrite", (s) => s.delete(key));
+  } catch {}
+}
+
+export async function idbKeys(prefix: string): Promise<string[]> {
+  try {
+    const keys = (await run("readonly", (s) => s.getAllKeys())) as IDBValidKey[];
+    return keys.filter((k): k is string => typeof k === "string" && k.startsWith(prefix));
+  } catch {
+    return [];
+  }
+}

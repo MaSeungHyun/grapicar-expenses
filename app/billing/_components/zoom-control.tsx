@@ -8,8 +8,8 @@ type Props = {
   onChange: (value: number) => void;
 };
 
-const MIN = 30;
-const MAX = 100;
+export const MIN = 30;
+export const MAX = 100;
 const STEP = 5;
 
 /** 화면 오른쪽 아래에 떠 있는 "보기 크기" 조절 막대 (인쇄에는 나오지 않음) */

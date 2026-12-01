@@ -32,7 +32,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--border-radius": "var(--radius)",
         } as React.CSSProperties
       }
-      position="top-center"
+      position="top-right"
       {...props}
     />
   );

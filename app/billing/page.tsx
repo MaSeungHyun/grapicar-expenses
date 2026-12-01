@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { useStoreHistory } from "@/lib/use-store-history";
 import EditorPanel from "./_components/editor-panel";
 import PrintPreview from "./_components/print-preview";
-import ZoomControl from "./_components/zoom-control";
+import ZoomControl, { MAX, MIN } from "./_components/zoom-control";
 import { cn } from "@/lib/utils";
 
 export default function ReceiptPDF() {
@@ -30,12 +30,30 @@ export default function ReceiptPDF() {
   const title =
     titleEdit && titleEdit.base === autoTitle ? titleEdit.value : autoTitle;
   const rows = billingStore((s) => s.rows);
+  const imagesReady = billingStore((s) => s.imagesReady);
   const setRows = billingStore((s) => s.setRows);
   const panelOpen = billingViewStore((s) => s.panelOpen);
   const setPanelOpen = billingViewStore((s) => s.setPanelOpen);
   const zoom = billingViewStore((s) => s.zoom); // 화면에서만 축소 (인쇄는 항상 100%)
   const setZoom = billingViewStore((s) => s.setZoom);
   const fileRefs = useRef<Record<number, HTMLInputElement | null>>({});
+
+  // PDF 미리보기 위에서 Ctrl+휠(트랙패드 핀치 포함)은 브라우저 전체가 아니라 미리보기만 확대/축소
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      if (!(e.target instanceof Element) || !e.target.closest("main")) return;
+      e.preventDefault();
+      // 마우스 휠(±100)은 10%, 핀치(±수 px)는 잘게 반영
+      const step = Math.max(-0.1, Math.min(0.1, -e.deltaY * 0.001));
+      const { zoom, setZoom } = billingViewStore.getState();
+      const next = Math.min(MAX / 100, Math.max(MIN / 100, zoom + step));
+      setZoom(Math.round(next * 100) / 100);
+    };
+    // preventDefault 를 쓰려면 passive 가 아니어야 함
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => window.removeEventListener("wheel", onWheel);
+  }, []);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -47,10 +65,15 @@ export default function ReceiptPDF() {
     store: billingStore,
     select: (s) => s.rows,
     apply: (rows) => ({ rows }),
-    enabled: hydrated,
+    // 저장된 사진이 모두 채워진 뒤부터 기록 (불러오는 과정이 되돌리기에 섞이지 않게)
+    enabled: hydrated && imagesReady,
   });
 
   const handlePrint = () => {
+    if (!billingStore.getState().imagesReady) {
+      toast.info("저장된 사진을 불러오는 중입니다. 잠시 후 다시 눌러 주세요.");
+      return;
+    }
     // 사진이 비어 있는 항목이 있으면 저장 전에 한 번 더 확인
     const hasEmptyImage = rows.some((row) =>
       row.items.some((item) => !item.image),
@@ -154,11 +177,8 @@ export default function ReceiptPDF() {
   };
 
   if (!hydrated || rows.length === 0) {
-    return (
-      <div className="flex min-h-screen w-full items-center justify-center bg-background text-sm text-muted-foreground">
-        불러오는 중...
-      </div>
-    );
+    // 문구 없이 배경만 보여 줌 (복원이 끝나면 바로 화면이 나타남)
+    return <div className="min-h-screen w-full bg-background" />;
   }
 
   return (

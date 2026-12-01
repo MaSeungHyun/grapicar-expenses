@@ -1,7 +1,7 @@
 "use client";
 
 import { ImageIcon, Trash2, Upload } from "lucide-react";
-import type { ReceiptItem } from "../_lib/types";
+import { isImageReady, type ReceiptItem } from "../_lib/types";
 
 type Props = {
   item: ReceiptItem;
@@ -22,15 +22,15 @@ export default function ItemBlock({
   return (
     <div className="flex items-center gap-2 py-1">
       <div className="flex h-[26px] w-[20px] shrink-0 items-center justify-center overflow-hidden rounded-sm border border-dashed border-input bg-muted text-muted-foreground has-[img]:border-solid">
-        {attached ? (
+        {isImageReady(item.image) ? (
           // eslint-disable-next-line @next/next/no-img-element -- data URL from FileReader
           <img
-            src={item.image ?? ""}
+            src={item.image}
             alt=""
             className="size-full object-cover"
           />
         ) : (
-          <ImageIcon className="size-3" />
+          <ImageIcon className={attached ? "size-3 animate-pulse" : "size-3"} />
         )}
       </div>
 
