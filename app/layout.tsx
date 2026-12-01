@@ -5,6 +5,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import StoreInitializer from "@/app/expenses/store-initializer";
 import PwaInstall from "@/app/_components/pwa-install";
+import SwUpdateNotifier from "./_components/sw-update-notifier";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,6 +56,7 @@ export default function RootLayout({
             {children}
           </div>
           <PwaInstall />
+          <SwUpdateNotifier />
         </ThemeProvider>
       </body>
     </html>
