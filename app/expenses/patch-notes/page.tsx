@@ -45,7 +45,7 @@ export default function PatchNotesPage() {
         {PATCH_NOTES.map((note, i) => (
           <section
             key={note.version}
-            className="overflow-hidden rounded-xl border border-border bg-card"
+            className="overflow-hidden rounded-sm border border-border bg-card"
           >
             <header className="flex items-center gap-3 border-b border-border bg-muted px-6 py-4">
               <h3 className="font-mono text-lg font-bold">v{note.version}</h3>

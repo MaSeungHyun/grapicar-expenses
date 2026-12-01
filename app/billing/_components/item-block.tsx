@@ -21,7 +21,7 @@ export default function ItemBlock({
 
   return (
     <div className="flex items-center gap-2 py-1">
-      <div className="flex h-[26px] w-[20px] shrink-0 items-center justify-center overflow-hidden rounded-[4px] border border-dashed border-input bg-muted text-muted-foreground has-[img]:border-solid">
+      <div className="flex h-[26px] w-[20px] shrink-0 items-center justify-center overflow-hidden rounded-sm border border-dashed border-input bg-muted text-muted-foreground has-[img]:border-solid">
         {attached ? (
           // eslint-disable-next-line @next/next/no-img-element -- data URL from FileReader
           <img
@@ -39,7 +39,7 @@ export default function ItemBlock({
         onChange={(e) => onLabelChange(e.target.value)}
         rows={1}
         aria-label="항목명"
-        className="max-h-16 min-h-7 min-w-0 flex-1 resize-none rounded-[7px] border border-input bg-background px-2 py-[5px] text-xs leading-tight text-foreground outline-none [field-sizing:content] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
+        className="max-h-16 min-h-7 min-w-0 flex-1 resize-none rounded-sm border border-input bg-background px-2 py-[5px] text-xs leading-tight text-foreground outline-none [field-sizing:content] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
       />
 
       <span
@@ -52,7 +52,7 @@ export default function ItemBlock({
         onClick={onTriggerUpload}
         title={attached ? "이미지 변경" : "이미지 첨부"}
         aria-label={attached ? "이미지 변경" : "이미지 첨부"}
-        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[7px] border border-border text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary"
+        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary"
       >
         <Upload className="size-3.5" />
       </button>
@@ -61,7 +61,7 @@ export default function ItemBlock({
         onClick={onRemove}
         title="항목 삭제"
         aria-label="항목 삭제"
-        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[7px] text-muted-foreground transition-colors hover:bg-destructive hover:text-white active:scale-95"
+        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-destructive hover:text-white active:scale-95"
       >
         <Trash2 className="size-3.5" />
       </button>

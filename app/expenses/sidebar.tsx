@@ -8,8 +8,9 @@ import { usePatchUnread } from "@/lib/use-patch-unread";
 import { LATEST_VERSION } from "@/lib/patch-notes";
 import logo from "@/public/logo_grapicar@2x.png";
 import { Button } from "@/components/ui/button";
-import SettingsMenu from "@/components/settings-menu";
-import { cn } from "@/lib/utils";
+import ThemeMenu from "@/components/theme-menu";
+import ContactMenu from "@/components/contact-menu";
+import { navItemClass } from "@/lib/nav-item";
 import userStore from "@/store/user";
 
 const NAV = [
@@ -36,13 +37,7 @@ function NavLink({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={cn(
-        "relative flex h-10 items-center gap-2.5 rounded-sm px-3 text-sm transition-colors",
-        active
-          ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-          : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
-        className,
-      )}
+      className={navItemClass(active, className)}
     >
       {active && (
         <span className="absolute inset-y-0 left-0 w-[3px] rounded-l-sm bg-primary" />
@@ -68,7 +63,7 @@ export default function Sidebar() {
 
   return (
     <aside className="flex w-full shrink-0 flex-col gap-4 border-b border-sidebar-border bg-sidebar px-4 py-3 text-sidebar-foreground md:sticky md:top-0 md:h-screen md:w-60 md:gap-7 md:border-r md:border-b-0 md:px-4 md:py-6">
-      <div className="flex items-center justify-between gap-3 px-2">
+      <div className="flex items-center gap-3 px-2">
         <Link href="/expenses" aria-label="GRAPICAR 경비">
           {/* 로고는 흰색 이미지: 라이트 모드에서는 반전해 어둡게 표시 */}
           <Image
@@ -78,7 +73,6 @@ export default function Sidebar() {
             className="h-8 w-auto invert dark:invert-0"
           />
         </Link>
-        <SettingsMenu />
       </div>
 
       <nav className="flex gap-1 md:flex-col">
@@ -96,6 +90,8 @@ export default function Sidebar() {
       </nav>
 
       <div className="flex flex-col gap-3 md:mt-auto">
+        <ThemeMenu />
+        <ContactMenu />
         <NavLink
           href={PATCH_HREF}
           icon={ScrollText}

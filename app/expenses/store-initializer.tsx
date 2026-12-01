@@ -3,6 +3,7 @@
 import userStore from "@/store/user";
 import expenseStore from "@/store/expense";
 import billingStore from "@/store/billing";
+import billingViewStore from "@/store/billing-view";
 import { useEffect } from "react";
 
 function getUserFromCookie(): string | null {
@@ -22,6 +23,7 @@ export default function StoreInitializer() {
         userStore.persist.rehydrate(),
         expenseStore.persist.rehydrate(),
         billingStore.persist.rehydrate(),
+        billingViewStore.persist.rehydrate(),
       ]);
       const cookieUser = getUserFromCookie();
       if (cookieUser) {

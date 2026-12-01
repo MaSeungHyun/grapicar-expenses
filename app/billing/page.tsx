@@ -2,10 +2,14 @@
 
 import expenseStore, { getTotalAmount } from "@/store/expense";
 import userStore from "@/store/user";
-import { useState, useRef, useEffect } from "react";
+import { useRef, useEffect } from "react";
 import { newItem, newRow, PRINT_STYLE } from "./_lib/types";
 import billingStore from "@/store/billing";
+import billingViewStore from "@/store/billing-view";
 import { useHydrated } from "@/lib/use-hydrated";
+import { compressImage } from "@/lib/compress-image";
+import { toast } from "sonner";
+import { useStoreHistory } from "@/lib/use-store-history";
 import EditorPanel from "./_components/editor-panel";
 import PrintPreview from "./_components/print-preview";
 import ZoomControl from "./_components/zoom-control";
@@ -17,29 +21,46 @@ export default function ReceiptPDF() {
   const tableRows = expenseStore((s) => s.tableRows);
   const totalAmount = getTotalAmount(tableRows);
   const name = userStore((s) => s.name);
-  const hydrated = useHydrated([userStore, expenseStore, billingStore]);
+  const hydrated = useHydrated([userStore, expenseStore, billingStore, billingViewStore]);
 
-  const [title, setTitle] = useState(
-    `${year}-${month.toString().padStart(2, "0")}월 개인경비 사용내역 영수증(${name} / ${totalAmount.toLocaleString()}원)`,
-  );
+  const autoTitle = `${year}-${month.toString().padStart(2, "0")}월 개인경비 사용내역 영수증(${name} / ${totalAmount.toLocaleString()}원)`;
+  // 직접 고친 문구는 저장해 두되, 자동 문구(월/이름/합계)가 바뀌면 자동 문구로 되돌림
+  const titleEdit = billingStore((s) => s.titleEdit);
+  const setTitleEdit = billingStore((s) => s.setTitleEdit);
+  const title =
+    titleEdit && titleEdit.base === autoTitle ? titleEdit.value : autoTitle;
   const rows = billingStore((s) => s.rows);
   const setRows = billingStore((s) => s.setRows);
-  const [panelOpen, setPanelOpen] = useState(true);
-  const [zoom, setZoom] = useState(0.6); // 화면에서만 축소 (인쇄는 항상 100%)
+  const panelOpen = billingViewStore((s) => s.panelOpen);
+  const setPanelOpen = billingViewStore((s) => s.setPanelOpen);
+  const zoom = billingViewStore((s) => s.zoom); // 화면에서만 축소 (인쇄는 항상 100%)
+  const setZoom = billingViewStore((s) => s.setZoom);
   const fileRefs = useRef<Record<number, HTMLInputElement | null>>({});
-
-  useEffect(() => {
-    setTitle(
-      `${year}-${month.toString().padStart(2, "0")}월 개인경비 사용내역 영수증(${name} / ${totalAmount.toLocaleString()}원)`,
-    );
-  }, [year, month, name, totalAmount]);
 
   useEffect(() => {
     if (!hydrated) return;
     billingStore.getState().syncWithExpenses(expenseStore.getState().tableRows);
   }, [hydrated]);
 
+  // Ctrl/Cmd+Z 되돌리기 (최대 20단계). 경비 동기화 직후 상태를 기준점으로 삼음
+  useStoreHistory({
+    store: billingStore,
+    select: (s) => s.rows,
+    apply: (rows) => ({ rows }),
+    enabled: hydrated,
+  });
+
   const handlePrint = () => {
+    // 사진이 비어 있는 항목이 있으면 저장 전에 한 번 더 확인
+    const hasEmptyImage = rows.some((row) =>
+      row.items.some((item) => !item.image),
+    );
+    if (
+      hasEmptyImage &&
+      !window.confirm("자료가 부족한 항목이 있습니다. PDF로 저장하시겠습니까?")
+    ) {
+      return;
+    }
     // 브라우저는 document.title 을 PDF 기본 파일명으로 사용 (".pdf" 는 자동으로 붙음)
     // 형식: 개인경비영수증_이름_yyyyMMdd
     const now = new Date();
@@ -78,16 +99,16 @@ export default function ReceiptPDF() {
 
   const handleImage = (rowId: number, itemId: number, file: File) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const result = e.target?.result;
-      updateItem(rowId, itemId, {
-        image: typeof result === "string" ? result : null,
+    // 큰 사진은 줄여서 저장 (불러오기/저장 속도와 용량 절감)
+    compressImage(file)
+      .then((image) => {
+        updateItem(rowId, itemId, { image });
+      })
+      .catch(() => toast.error("이미지를 불러오지 못했습니다."))
+      .finally(() => {
+        const input = fileRefs.current[itemId];
+        if (input) input.value = "";
       });
-      const input = fileRefs.current[itemId];
-      if (input) input.value = "";
-    };
-    reader.readAsDataURL(file);
   };
 
   const addItemToRow = (rowId: number) => {
@@ -145,11 +166,11 @@ export default function ReceiptPDF() {
       <style>{PRINT_STYLE}</style>
       <EditorPanel
         isOpen={panelOpen}
-        onToggle={() => setPanelOpen((o) => !o)}
+        onToggle={() => setPanelOpen(!panelOpen)}
         title={title}
         rows={rows}
         fileRefs={fileRefs}
-        onTitleChange={setTitle}
+        onTitleChange={(v) => setTitleEdit({ value: v, base: autoTitle })}
         onAddRow={() => setRows((prev) => [...prev, newRow()])}
         onAddItem={addItemToRow}
         onRemoveRow={removeRow}

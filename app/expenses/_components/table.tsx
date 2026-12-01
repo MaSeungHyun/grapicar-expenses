@@ -3,6 +3,8 @@
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCallback, useState } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
+import { useStoreHistory } from "@/lib/use-store-history";
 import { cn } from "@/lib/utils";
 import {
   Collapsible,
@@ -175,6 +177,15 @@ export default function ExpenseTable() {
   const month = expenseStore((s) => s.month);
   const setMonth = expenseStore((s) => s.setMonth);
 
+  const hydrated = useHydrated([expenseStore]);
+  // Ctrl/Cmd+Z 되돌리기 (최대 20단계)
+  useStoreHistory({
+    store: expenseStore,
+    select: (s) => s.tableRows,
+    apply: (tableRows) => ({ tableRows }),
+    enabled: hydrated,
+  });
+
   const [copied, setCopied] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -302,7 +313,7 @@ export default function ExpenseTable() {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto rounded-xl border border-border bg-card lg:overflow-x-hidden">
+        <div className="overflow-x-auto rounded-sm border border-border bg-card lg:overflow-x-hidden">
           <table className="w-full table-fixed border-collapse max-lg:min-w-[720px]">
             <colgroup>
               <col className="w-10" />
@@ -500,7 +511,7 @@ export default function ExpenseTable() {
         </div>
 
         <Collapsible open={guideOpen} onOpenChange={setGuideOpen}>
-          <div className="rounded-xl border border-border bg-card px-5 py-4">
+          <div className="rounded-sm border border-border bg-card px-5 py-4">
             <CollapsibleTrigger asChild>
               <button
                 type="button"
@@ -527,7 +538,7 @@ export default function ExpenseTable() {
 
         {/* HTML 미리보기 */}
         <Collapsible open={previewOpen} onOpenChange={setPreviewOpen}>
-          <div className="rounded-xl border border-border bg-code-bg px-5 py-4">
+          <div className="rounded-sm border border-border bg-code-bg px-5 py-4">
             <CollapsibleTrigger asChild>
               <button
                 type="button"

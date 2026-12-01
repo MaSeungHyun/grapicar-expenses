@@ -17,6 +17,7 @@ import ThemeToggle from "@/components/theme-toggle";
 import type { ReceiptRow } from "../_lib/types";
 import RowBlock from "./row-block";
 import userStore from "@/store/user";
+import billingStore from "@/store/billing";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -60,23 +61,24 @@ function CompactField({
 
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[11px] font-bold text-muted-foreground">
+      <span className="text-xs font-bold text-muted-foreground">
         {label}
       </span>
-      <div className="flex h-9 items-center gap-1 rounded-[9px] border border-input bg-card pr-1.5 pl-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/40">
+      <div className="flex h-9 items-center gap-1 rounded-sm border border-input bg-card pr-1.5 pl-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/40">
         <input
           aria-label={label}
+          data-native-undo
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-xs font-medium text-foreground outline-none"
+          className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none"
         />
         <button
           type="button"
           onClick={copy}
           aria-label={`${label} 복사`}
           title="복사"
-          className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <Copy className="size-3.5" />
         </button>
@@ -119,8 +121,13 @@ export default function EditorPanel({
   const day = String(today.getDate()).padStart(2, "0");
 
   const defaultSubject = `[경비] ${name}-${year}-${month}-${day}`;
-  const [subjectEdit, setSubjectEdit] = useState<string | null>(null);
-  const subject = subjectEdit ?? defaultSubject;
+  // 직접 고친 제목은 저장해 두되, 기본 제목(이름/날짜)이 바뀌면 기본 제목으로 되돌림
+  const subjectEdit = billingStore((s) => s.subjectEdit);
+  const setSubjectEdit = billingStore((s) => s.setSubjectEdit);
+  const subject =
+    subjectEdit && subjectEdit.base === defaultSubject
+      ? subjectEdit.value
+      : defaultSubject;
 
   // 멀티 아코디언: 여러 행을 동시에 펼칠 수 있음. null = 아직 안 건드림(처음엔 첫 행만 펼침)
   const [openIds, setOpenIds] = useState<number[] | null>(null);
@@ -184,7 +191,7 @@ export default function EditorPanel({
               href="/expenses"
               aria-label="경비 내역으로"
               title="경비 내역으로"
-              className="flex size-7 items-center justify-center rounded-[7px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <ChevronLeft className="size-[18px]" />
             </Link>
@@ -203,7 +210,7 @@ export default function EditorPanel({
           <CompactField
             label="기안서 제목"
             value={subject}
-            onChange={setSubjectEdit}
+            onChange={(v) => setSubjectEdit({ value: v, base: defaultSubject })}
           />
 
           {/* 행 / 항목 */}
@@ -221,7 +228,7 @@ export default function EditorPanel({
             <button
               type="button"
               onClick={handleAddRow}
-              className="flex h-6 cursor-pointer items-center gap-0.5 rounded-[7px] border border-border bg-card px-2 text-[11px] font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
+              className="flex h-6 cursor-pointer items-center gap-0.5 rounded-sm border border-border bg-card px-2 text-[11px] font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
             >
               <Plus className="size-3" strokeWidth={2.6} />행
             </button>
@@ -251,7 +258,7 @@ export default function EditorPanel({
             <button
               type="button"
               onClick={onPrint}
-              className="flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-0 bg-primary text-[13px] font-bold text-primary-foreground transition-opacity hover:opacity-90"
+              className="flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm border-0 bg-brand text-[13px] font-bold text-brand-foreground transition-opacity hover:opacity-90"
             >
               <Printer className="size-4" />
               PDF로 저장 / 인쇄
@@ -261,7 +268,7 @@ export default function EditorPanel({
               onClick={handleLogout}
               aria-label="로그아웃"
               title="로그아웃"
-              className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <LogOut className="size-4" />
             </button>

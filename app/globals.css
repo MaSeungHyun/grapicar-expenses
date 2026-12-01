@@ -109,6 +109,13 @@
 .dark {
   --brand: #1c6ff8;
   --brand-foreground: #fcfcfc;
+  /* :root에서 var(--brand)가 이미 계산되므로 다크 모드에서도 다시 연결 */
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --ring: var(--brand);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--brand-foreground);
+  --sidebar-ring: var(--brand);
 
   --background: #0d1117;
   --foreground: #e6edf3;

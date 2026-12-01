@@ -7,21 +7,22 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+/** 이미 앱(standalone)으로 실행 중인지 */
+const isStandalone = () =>
+  typeof window !== "undefined" &&
+  (window.matchMedia("(display-mode: standalone)").matches ||
+    (window.navigator as unknown as { standalone?: boolean }).standalone ===
+      true);
+
 export default function PwaInstall() {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showButton, setShowButton] = useState(false);
-  const [isInstalled, setIsInstalled] = useState(false);
+  // 렌더 결과는 showButton 이 켜지기 전까지 null 이라 SSR 과 불일치하지 않음
+  const [isInstalled] = useState(isStandalone);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
     // 이미 앱으로 실행 중이면 숨김
-    const standalone = window.matchMedia("(display-mode: standalone)").matches
-      || (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    if (standalone) {
-      setIsInstalled(true);
-      return;
-    }
+    if (isInstalled) return;
 
     // 서비스 워커 명시 등록 (배포 환경에서 동작 보장)
     if ("serviceWorker" in navigator) {
@@ -38,7 +39,7 @@ export default function PwaInstall() {
 
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
-  }, []);
+  }, [isInstalled]);
 
   const handleInstall = async () => {
     if (!installPrompt) return;

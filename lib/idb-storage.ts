@@ -3,13 +3,29 @@ import type { StateStorage } from "zustand/middleware";
 const DB_NAME = "grapicar-expenses";
 const STORE_NAME = "kv";
 
+// 연결은 한 번만 열어 재사용 (읽기/쓰기마다 다시 열지 않음)
+let dbPromise: Promise<IDBDatabase> | null = null;
+
 function openDB(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
+  if (!dbPromise) {
+    dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+      req.onsuccess = () => {
+        const db = req.result;
+        // 다른 탭이 버전을 올리거나 연결이 닫히면 다음에 다시 열도록 초기화
+        db.onclose = db.onversionchange = () => {
+          dbPromise = null;
+        };
+        resolve(db);
+      };
+      req.onerror = () => {
+        dbPromise = null;
+        reject(req.error);
+      };
+    });
+  }
+  return dbPromise;
 }
 
 async function run<T>(

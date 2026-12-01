@@ -42,7 +42,7 @@ export default function InputWithClipboard(props: InputWithClipboardProps) {
       <button
         type="button"
         aria-label="복사"
-        className="absolute right-2 cursor-pointer rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+        className="absolute right-2 cursor-pointer rounded-sm p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
         onClick={handleCopyValue}
       >
         <Copy className="h-4 w-4" />

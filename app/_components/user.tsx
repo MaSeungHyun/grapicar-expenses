@@ -62,7 +62,7 @@ export default function User() {
         
       </div>
 
-      <div className="flex flex-col gap-5 rounded-2xl  p-7">
+      <div className="flex flex-col gap-5 rounded-sm  p-7">
         <div className="flex flex-col gap-2">
           <Label htmlFor="name" className="text-[13px] font-bold">
             사원명

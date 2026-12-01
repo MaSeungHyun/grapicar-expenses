@@ -57,7 +57,7 @@ export default function ZoomControl({ value, onChange }: Props) {
         type="button"
         title="60%로 되돌리기"
         onClick={() => set(60)}
-        className="w-11 rounded-md px-1 text-right font-mono text-sm font-bold tabular-nums text-primary hover:bg-accent"
+        className="w-11 rounded-sm px-1 text-right font-mono text-sm font-bold tabular-nums text-primary hover:bg-accent"
       >
         {pct}%
       </button>

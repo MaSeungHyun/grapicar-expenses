@@ -25,7 +25,7 @@ type Props = {
 };
 
 const deleteRowClass =
-  "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[7px] text-muted-foreground transition-colors hover:bg-destructive hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground";
+  "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-destructive hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground";
 
 export default function RowBlock({
   row,
@@ -47,7 +47,7 @@ export default function RowBlock({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-[11px] border bg-card transition-colors",
+        "overflow-hidden rounded-sm border bg-card transition-colors",
         "border-border",
       )}
     >
@@ -78,7 +78,7 @@ export default function RowBlock({
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 self-stretch rounded-[8px] px-1 text-left"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 self-stretch rounded-sm px-1 text-left"
         >
           {open ? (
             <ChevronDown className="size-4 shrink-0 text-primary" />
@@ -118,7 +118,7 @@ export default function RowBlock({
           <button
             type="button"
             onClick={() => onAddItem(row.id)}
-            className="flex h-6 shrink-0 cursor-pointer items-center gap-0.5 rounded-[7px] border border-border bg-card px-2 text-[11px] font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
+            className="flex h-6 shrink-0 cursor-pointer items-center gap-0.5 rounded-sm border border-border bg-card px-2 text-[11px] font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
           >
             <Plus className="size-3" strokeWidth={2.6} />
             항목
